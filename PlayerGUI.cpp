@@ -75,14 +75,14 @@ void PlayerGUI::buttonClicked(juce::Button* button)
     {
         if (!isMuted)
         {
-            previousVolume = getVolume();     // خزن الصوت الحالي
-            setVolume(0.0f);                  // كتم الصوت
+            previousVolume = getVolume();     
+            setVolume(0.0f);                
             mute.setButtonText("Unmute");
             isMuted = true;
         }
         else
         {
-            setVolume(previousVolume);        // رجّع الصوت القديم
+            setVolume(previousVolume);      
             mute.setButtonText("Mute");
             isMuted = false;
         }

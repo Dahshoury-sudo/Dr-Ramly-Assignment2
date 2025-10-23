@@ -29,8 +29,8 @@ private:
     PlayerAudio& audioPlayer;
 
     juce::TextButton loadButton{ "load" };
-    juce::TextButton playBtn{ juce::CharPointer_UTF8("PLay") }; // 
-    juce::TextButton stopBtn{ juce::CharPointer_UTF8("stop") }; // ⏹
+    juce::TextButton playBtn{ juce::CharPointer_UTF8("PLay") };  
+    juce::TextButton stopBtn{ juce::CharPointer_UTF8("stop") }; 
     juce::TextButton restartBtn{ "Restart" };
     juce::TextButton pauseBtn{ juce::CharPointer_UTF8("Pause") };
     juce::TextButton mute{ "Mute" };
@@ -39,8 +39,8 @@ private:
     juce::TextButton loop{ "Loop" };
     bool isLooping = false;
 
-    juce::TextButton startBtn{ ("to start") }; // |◄
-    juce::TextButton endBtn{ ("to end") };   // ►|
+    juce::TextButton startBtn{ ("to start") };
+    juce::TextButton endBtn{ ("to end") }; 
     juce::Slider volumeSlider;
 
     std::unique_ptr<juce::FileChooser> fileChooser;

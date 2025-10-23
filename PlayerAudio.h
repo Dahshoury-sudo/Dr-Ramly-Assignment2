@@ -28,7 +28,7 @@ public:
 
 
 private:
-    bool isLooping = false; // ✅ متغير عضو حقيقي داخل الكلاس
+    bool isLooping = false;
 
     juce::AudioFormatManager formatManager;
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;

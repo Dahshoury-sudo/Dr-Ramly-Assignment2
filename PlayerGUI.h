@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <JuceHeader.h>
 #include "PlayerAudio.h"
@@ -14,9 +14,9 @@ public:
     void paint(juce::Graphics& g) override;
     void resized() override;
 
-
     void buttonClicked(juce::Button* button) override;
     void sliderValueChanged(juce::Slider* slider) override;
+
     float getVolume() const { return (float)volumeSlider.getValue(); }
     void setVolume(float newVolume)
     {
@@ -24,24 +24,25 @@ public:
         audioPlayer.setGain(newVolume);
     }
 
-
 private:
     PlayerAudio& audioPlayer;
 
-    juce::TextButton loadButton{ "load" };
-    juce::TextButton playBtn{ juce::CharPointer_UTF8("PLay") };  
-    juce::TextButton stopBtn{ juce::CharPointer_UTF8("stop") }; 
+    juce::TextButton loadButton{ "Load" };
+    juce::TextButton playBtn{ "Play" };
+    juce::TextButton pauseBtn{ "Pause" };
+    juce::TextButton stopBtn{ "Stop" };
     juce::TextButton restartBtn{ "Restart" };
-    juce::TextButton pauseBtn{ juce::CharPointer_UTF8("Pause") };
+    juce::TextButton startBtn{ "To Start" };
+    juce::TextButton endBtn{ "To End" };
     juce::TextButton mute{ "Mute" };
-    bool isMuted = false;
-    float previousVolume = 0.5f;
     juce::TextButton loop{ "Loop" };
-    bool isLooping = false;
 
-    juce::TextButton startBtn{ ("to start") };
-    juce::TextButton endBtn{ ("to end") }; 
     juce::Slider volumeSlider;
+    juce::Slider speedSlider; // سلايدر التحكم في السرعة
+
+    bool isMuted = false;
+    bool isLooping = false;
+    float previousVolume = 0.5f;
 
     std::unique_ptr<juce::FileChooser> fileChooser;
 

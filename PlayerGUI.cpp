@@ -1,11 +1,18 @@
-﻿#include "PlayerGUI.h"
+﻿##include "PlayerGUI.h"
 
-PlayerGUI::PlayerGUI(PlayerAudio& audio) : audioPlayer(audio)
+PlayerGUI::PlayerGUI(PlayerAudio & audio) : audioPlayer(audio)
 {
     for (auto* btn : { &loadButton,  &playBtn, &pauseBtn, &stopBtn, &restartBtn, &startBtn, &endBtn,&mute,&loop }) {
         btn->addListener(this);
         addAndMakeVisible(btn);
     }
+    // إعداد سلايدر السرعة Speed Slider
+    speedSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+    speedSlider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 20);
+    speedSlider.setRange(0.5, 2.0, 0.01);   // من نص السرعة لضعفها
+    speedSlider.setValue(1.0);              // السرعة الطبيعية
+    speedSlider.addListener(this);
+    addAndMakeVisible(speedSlider);
 
     volumeSlider.setRange(0.0, 1.0, 0.01);
     volumeSlider.setValue(0.5);
@@ -37,6 +44,9 @@ void PlayerGUI::resized()
 
 
     volumeSlider.setBounds(20, y + height + 40, getWidth() - 40, 30);
+    // تحكم في السرعه
+    speedSlider.setBounds(20, y + height + 90, getWidth() - 40, 30);
+
 }
 
 void PlayerGUI::buttonClicked(juce::Button* button)
@@ -75,21 +85,21 @@ void PlayerGUI::buttonClicked(juce::Button* button)
     {
         if (!isMuted)
         {
-            previousVolume = getVolume();     
-            setVolume(0.0f);                
+            previousVolume = getVolume();     // خزن الصوت الحالي
+            setVolume(0.0f);                  // كتم الصوت
             mute.setButtonText("Unmute");
             isMuted = true;
         }
         else
         {
-            setVolume(previousVolume);      
+            setVolume(previousVolume);        // رجّع الصوت القديم
             mute.setButtonText("Mute");
             isMuted = false;
         }
     }
     else if (button == &loop)
     {
-        isLooping = !isLooping; 
+        isLooping = !isLooping;
 
         audioPlayer.setLooping(isLooping);
 
@@ -100,5 +110,13 @@ void PlayerGUI::buttonClicked(juce::Button* button)
 void PlayerGUI::sliderValueChanged(juce::Slider* slider)
 {
     if (slider == &volumeSlider)
+    {
         audioPlayer.setGain((float)slider->getValue());
+    }
+    else if (slider == &speedSlider)
+    {
+        audioPlayer.setPlaybackSpeed(speedSlider.getValue());
+    }
+
+
 }

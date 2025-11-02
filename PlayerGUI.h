@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <JuceHeader.h>
 #include "PlayerAudio.h"
@@ -17,32 +17,28 @@ public:
     void buttonClicked(juce::Button* button) override;
     void sliderValueChanged(juce::Slider* slider) override;
 
-    float getVolume() const { return (float)volumeSlider.getValue(); }
-    void setVolume(float newVolume)
-    {
-        volumeSlider.setValue(newVolume);
-        audioPlayer.setGain(newVolume);
-    }
+    // 🔹 New function to update metadata display
+    void updateMetadataDisplay();
 
 private:
     PlayerAudio& audioPlayer;
+    juce::Array<juce::File> playlistFiles;               // store all loaded audio files
+    juce::OwnedArray<juce::TextButton> playlistButtons;  // one button per track
 
-    juce::TextButton loadButton{ "Load" };
-    juce::TextButton playBtn{ "Play" };
-    juce::TextButton pauseBtn{ "Pause" };
-    juce::TextButton stopBtn{ "Stop" };
-    juce::TextButton restartBtn{ "Restart" };
-    juce::TextButton startBtn{ "To Start" };
-    juce::TextButton endBtn{ "To End" };
-    juce::TextButton mute{ "Mute" };
-    juce::TextButton loop{ "Loop" };
+    void rebuildPlaylistButtons();                       // helper to rebuild playlist
+    void loadTrackAtIndex(int index);                    // play a track by index
 
+    juce::TextButton loadButton{ "Load Files" };
+    juce::TextButton restartButton{ "Restart" };
+    juce::TextButton stopButton{ "Pause" };
+    juce::TextButton playButton{ "Play" };
+    juce::TextButton endButton{ "Go to end" };
     juce::Slider volumeSlider;
-    juce::Slider speedSlider; // سلايدر التحكم في السرعة
 
-    bool isMuted = false;
-    bool isLooping = false;
-    float previousVolume = 0.5f;
+    // 🔹 New UI labels
+    juce::Label titleLabel;
+    juce::Label artistLabel;
+    juce::Label durationLabel;
 
     std::unique_ptr<juce::FileChooser> fileChooser;
 

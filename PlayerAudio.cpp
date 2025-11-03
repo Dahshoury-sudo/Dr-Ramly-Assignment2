@@ -1,9 +1,21 @@
 #include "PlayerAudio.h"
 
+juce::String PlayerAudio::getMetadataValue(const juce::String& key) const
+{
+    // Case-insensitive search for "title", "artist", etc.
+    for (auto k : metadata.getAllKeys())
+    {
+        if (k.equalsIgnoreCase(key))
+            return metadata[k];
+    }
+    return {};
+}
+
+
 PlayerAudio::PlayerAudio()
 {
     formatManager.registerBasicFormats();
-    // ✅ مفيش داعي نستدعي setSource هنا
+    transportSource.setSource(nullptr);
 }
 
 PlayerAudio::~PlayerAudio()
@@ -11,30 +23,15 @@ PlayerAudio::~PlayerAudio()
     transportSource.setSource(nullptr);
 }
 
-void PlayerAudio::setLooping(bool shouldLoop)
-{
-    isLooping = shouldLoop;
-
-    if (readerSource)
-        readerSource->setLooping(shouldLoop);
-
-    transportSource.setLooping(shouldLoop);
-}
-
 void PlayerAudio::prepareToPlay(int samplesPerBlockExpected, double sampleRate)
 {
-    // ✅ نجهز المصدر الأساسي
     transportSource.prepareToPlay(samplesPerBlockExpected, sampleRate);
-
-    // ✅ نجهز فلتر السرعة اللي بيقرأ من transportSource
-    resampleSource.prepareToPlay(samplesPerBlockExpected, sampleRate);
 }
 
 void PlayerAudio::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill)
 {
-    // ✅ لو الصوت شغال، نقرأ من resampleSource عشان السرعة تتطبق
     if (transportSource.isPlaying())
-        resampleSource.getNextAudioBlock(bufferToFill);
+        transportSource.getNextAudioBlock(bufferToFill);
     else
         bufferToFill.clearActiveBufferRegion();
 }
@@ -42,25 +39,24 @@ void PlayerAudio::getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferTo
 void PlayerAudio::releaseResources()
 {
     transportSource.releaseResources();
-    resampleSource.releaseResources();
 }
 
 void PlayerAudio::loadFile(const juce::File& file)
 {
+	currentFile = file;
+    std::unique_ptr<juce::AudioFormatReader> reader(formatManager.createReaderFor(file));
     if (file.existsAsFile())
     {
         if (auto* reader = formatManager.createReaderFor(file))
         {
-            // ✅ نوقف أي تشغيل قديم
             transportSource.stop();
             transportSource.setSource(nullptr);
             readerSource.reset();
 
-            // ✅ نقرأ الملف
-            readerSource = std::make_unique<juce::AudioFormatReaderSource>(reader, true);
-            readerSource->setLooping(isLooping);
+            // 🔹 Save metadata
+            metadata = reader->metadataValues;
 
-            // ✅ نربط المصدر بالـ transport
+            readerSource = std::make_unique<juce::AudioFormatReaderSource>(reader, true);
             transportSource.setSource(readerSource.get(), 0, nullptr, reader->sampleRate);
 
             // ✅ هذا السطر يربط الملف الصوتي بالـ thumbnail
@@ -71,6 +67,20 @@ void PlayerAudio::loadFile(const juce::File& file)
             resampleSource.setResamplingRatio(playbackSpeed); // 👈 نخلي السرعة تفضل مظبوطة حتى بعد التحميل
         }
     }
+
+    if (reader != nullptr)
+    {
+        metadata = reader->metadataValues;
+
+        DBG("=== Metadata Keys ===");
+        for (auto key : metadata.getAllKeys())
+            DBG(key << " = " << metadata[key]);
+    }
+    else
+    {
+        DBG("Reader is null!");
+    }
+
 }
 
 void PlayerAudio::start()

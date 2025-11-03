@@ -1,4 +1,5 @@
 #pragma once
+
 #include <JuceHeader.h>
 
 class PlayerAudio : public juce::AudioSource
@@ -6,6 +7,20 @@ class PlayerAudio : public juce::AudioSource
 public:
     PlayerAudio();
     ~PlayerAudio() override;
+
+    void setPlaybackSpeed(double newSpeed);
+    double getPlaybackSpeed() const { return playbackSpeed; }
+    juce::AudioThumbnail& getAudioThumbnail() { return thumbnail; }
+
+    void prepareToPlay(int samplesPerBlockExpected, double sampleRate) override;
+    void getNextAudioBlock(const juce::AudioSourceChannelInfo& bufferToFill) override;
+    void releaseResources() override;
+
+    bool isPlaying() const { return transportSource.isPlaying(); }
+    double getLengthInSeconds() const;
+    double getCurrentPosition() const { return transportSource.getCurrentPosition(); }
+    void setLooping(bool shouldLoop);
+
     juce::File currentFile;
     const juce::File& getCurrentFile() const { return currentFile; }
     juce::String getMetadataValue(const juce::String& key) const;
@@ -17,6 +32,12 @@ public:
     void stop();
     void setPosition(double position);
     void setGain(float gain);
+
+private:
+    bool isLooping = false;
+    double playbackSpeed = 1.0; // تحكم في السرعة
+
+    juce::ResamplingAudioSource resampleSource{ &transportSource, false, 2 }; 
     bool isPlaying() const { return transportSource.isPlaying(); }
     double getLengthInSeconds() const;
     double getCurrentPosition() const { return transportSource.getCurrentPosition(); }
@@ -29,6 +50,8 @@ private:
     std::unique_ptr<juce::AudioFormatReaderSource> readerSource;
     juce::AudioTransportSource transportSource;
 
+    juce::AudioThumbnailCache thumbnailCache{ 5 };  // عدد الملفات المخزنة مؤقتًا
+    juce::AudioThumbnail thumbnail{ 512, formatManager, thumbnailCache }; 
 
 
     // 🔹 Metadata storage

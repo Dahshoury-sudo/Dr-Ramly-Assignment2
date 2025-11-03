@@ -58,6 +58,13 @@ void PlayerAudio::loadFile(const juce::File& file)
 
             readerSource = std::make_unique<juce::AudioFormatReaderSource>(reader, true);
             transportSource.setSource(readerSource.get(), 0, nullptr, reader->sampleRate);
+
+            // ✅ هذا السطر يربط الملف الصوتي بالـ thumbnail
+            thumbnail.setSource(new juce::FileInputSource(file));
+
+            // ✅ السرعة والـ looping
+            transportSource.setLooping(isLooping);
+            resampleSource.setResamplingRatio(playbackSpeed); // 👈 نخلي السرعة تفضل مظبوطة حتى بعد التحميل
         }
     }
 
@@ -102,3 +109,13 @@ double PlayerAudio::getLengthInSeconds() const
         return readerSource->getTotalLength() / readerSource->getAudioFormatReader()->sampleRate;
     return 0.0;
 }
+
+void PlayerAudio::setPlaybackSpeed(double newSpeed)
+{
+    if (newSpeed > 0.0)
+    {
+        playbackSpeed = newSpeed; // ✅ نخزن القيمة
+        resampleSource.setResamplingRatio(newSpeed); // ✅ دي اللي فعلاً بتغير السرعة
+    }
+}
+

@@ -1,4 +1,4 @@
-﻿#include "PlayerAudio.h"
+#include "PlayerAudio.h"
 
 PlayerAudio::PlayerAudio()
 {
@@ -63,6 +63,9 @@ void PlayerAudio::loadFile(const juce::File& file)
             // ✅ نربط المصدر بالـ transport
             transportSource.setSource(readerSource.get(), 0, nullptr, reader->sampleRate);
 
+            // ✅ هذا السطر يربط الملف الصوتي بالـ thumbnail
+            thumbnail.setSource(new juce::FileInputSource(file));
+
             // ✅ السرعة والـ looping
             transportSource.setLooping(isLooping);
             resampleSource.setResamplingRatio(playbackSpeed); // 👈 نخلي السرعة تفضل مظبوطة حتى بعد التحميل
@@ -105,3 +108,4 @@ void PlayerAudio::setPlaybackSpeed(double newSpeed)
         resampleSource.setResamplingRatio(newSpeed); // ✅ دي اللي فعلاً بتغير السرعة
     }
 }
+

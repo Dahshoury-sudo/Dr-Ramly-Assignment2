@@ -74,7 +74,7 @@ void Wave::drawMarkers(juce::Graphics& g)
             
             // Draw marker label
             g.setColour(juce::Colours::white);
-            g.setFont(10.0f);
+            g.setFont(juce::Font(juce::FontOptions(10.0f, juce::Font::plain)));
             g.drawText(marker.name, 
                        (int)markerX + 5, 5, 100, 12,
                        juce::Justification::left);
@@ -132,4 +132,3 @@ void Wave::timerCallback()
     if (audioPlayer.isPlaying())
         repaint();
 }
-

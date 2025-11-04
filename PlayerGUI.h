@@ -104,6 +104,7 @@ private:
     juce::Array<juce::Point<float>> particles;
     juce::Array<float> particleSizes;
     juce::Array<float> particleSpeeds;
+    juce::Array<juce::Colour> particleColors; // Add this line
 
     // Helper functions
     void updatePositionDisplay();

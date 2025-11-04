@@ -28,7 +28,7 @@ private:
         {
             setUsingNativeTitleBar(true);
             setContentOwned(new MainComponent(), true);
-            centreWithSize(400, 200);
+            centreWithSize(1000, 700);
             setVisible(true);
         }
 

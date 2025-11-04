@@ -1,8 +1,9 @@
 #include "PlayerGUI.h"
 #include "Wave.h"
 
-PlayerGUI::PlayerGUI(PlayerAudio& audio)
+PlayerGUI::PlayerGUI(PlayerAudio& audio, int id)
     : audioPlayer(audio), 
+      playerId(id),
       wave(audio),
       setAButton("Set A"),
       setBButton("Set B"), 
@@ -88,17 +89,22 @@ PlayerGUI::PlayerGUI(PlayerAudio& audio)
     addAndMakeVisible(positionSlider);
     
     positionLabel.setText("00:00 / 00:00", juce::dontSendNotification);
+    positionLabel.setColour(juce::Label::textColourId, juce::Colours::white);
     addAndMakeVisible(positionLabel);
 
     // Volume and Speed Sliders
     volumeSlider.setRange(0.0, 1.0, 0.01);
     volumeSlider.setValue(0.5);
     volumeSlider.addListener(this);
+    volumeSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+    volumeSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 60, 20);
     addAndMakeVisible(volumeSlider);
 
     speedSlider.setRange(0.5, 2.0, 0.01);
     speedSlider.setValue(1.0);
     speedSlider.addListener(this);
+    speedSlider.setSliderStyle(juce::Slider::LinearHorizontal);
+    speedSlider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 60, 20);
     addAndMakeVisible(speedSlider);
 
     // Waveform and Labels
@@ -106,10 +112,28 @@ PlayerGUI::PlayerGUI(PlayerAudio& audio)
     addAndMakeVisible(titleLabel);
     addAndMakeVisible(artistLabel);
     addAndMakeVisible(durationLabel);
+    addAndMakeVisible(playerIdLabel);
+
+    // Style the labels
+    titleLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    artistLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    durationLabel.setColour(juce::Label::textColourId, juce::Colours::white);
+    playerIdLabel.setColour(juce::Label::textColourId, juce::Colours::white);
 
     titleLabel.setText("Title: ", juce::dontSendNotification);
     artistLabel.setText("Artist: ", juce::dontSendNotification);
     durationLabel.setText("Duration: ", juce::dontSendNotification);
+    playerIdLabel.setText("Player " + juce::String(playerId), juce::dontSendNotification);
+    playerIdLabel.setFont(juce::Font(juce::FontOptions(16.0f, juce::Font::bold)));
+
+    // Style buttons for professional look
+    setAButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkblue);
+    setBButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkred);
+    clearLoopButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkgrey);
+    addMarkerButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkgreen);
+    clearMarkersButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkorange);
+    saveSessionButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkcyan);
+    loadSessionButton.setColour(juce::TextButton::buttonColourId, juce::Colours::darkviolet);
 
     // 🔹 Initialize animated background particles
     initializeParticles();
@@ -144,6 +168,24 @@ void PlayerGUI::paint(juce::Graphics& g)
 {
     auto bounds = getLocalBounds();
     
+    // 🔹 Professional dark background
+    juce::ColourGradient gradient(
+        juce::Colour::fromRGB(45, 49, 58), 0, 0,
+        juce::Colour::fromRGB(35, 38, 46), 0, (float)getHeight(),
+        false
+    );
+    g.setGradientFill(gradient);
+    g.fillAll();
+    
+    // Draw player ID header
+    auto header = bounds.removeFromTop(30);
+    g.setColour(juce::Colours::white.withAlpha(0.2f));
+    g.fillRect(header);
+    
+    g.setColour(juce::Colours::white);
+    g.setFont(juce::Font(juce::FontOptions(16.0f, juce::Font::bold)));
+    g.drawText("Player " + juce::String(playerId), header, juce::Justification::centred);
+    
     // 🔹 Animated background with moving gradient - LIGHTER COLORS
     juce::Colour baseColor = juce::Colour::fromHSV(
         std::sin(animationTime * 0.1f) * 0.1f + 0.6f,  // Moving Hue
@@ -152,7 +194,7 @@ void PlayerGUI::paint(juce::Graphics& g)
         1.0f   // alpha
     );
     
-    juce::ColourGradient gradient(
+    juce::ColourGradient backgroundGradient(
         baseColor,
         bounds.getTopLeft().toFloat(),
         baseColor.brighter(0.3f),  // BRIGHTER instead of darker
@@ -160,8 +202,8 @@ void PlayerGUI::paint(juce::Graphics& g)
         false
     );
     
-    g.setGradientFill(gradient);
-    g.fillAll();
+    g.setGradientFill(backgroundGradient);
+    g.fillRect(bounds);
     
     // 🔹 Draw animated particles - LIGHTER COLORS
     for (int i = 0; i < particles.size(); ++i)
@@ -169,7 +211,6 @@ void PlayerGUI::paint(juce::Graphics& g)
         float particleAlpha = 0.3f + 0.3f * std::sin(animationTime + i * 0.5f);
         float size = particleSizes[i] * (0.8f + 0.4f * std::sin(animationTime * particleSpeeds[i]));
         
- 
         g.setColour(juce::Colours::blue.withAlpha(particleAlpha));  // Darker BLUE
         g.fillEllipse(particles[i].x, particles[i].y, size, size);
         
@@ -210,28 +251,34 @@ void PlayerGUI::paint(juce::Graphics& g)
 
 void PlayerGUI::resized()
 {
-    int y = 20;
+    auto bounds = getLocalBounds();
+    
+    // Player ID header
+    playerIdLabel.setBounds(bounds.removeFromTop(30));
+    
+    int y = 40;
     int height = 35;
 
     // Image Buttons (First Row)
-    loadButton.setBounds(20, y, 80, height);
-    playBtn.setBounds(120, y, 80, height);
-    pauseBtn.setBounds(220, y, 80, height);
-    stopBtn.setBounds(320, y, 80, height);
-    restartBtn.setBounds(420, y, 80, height);
-    startBtn.setBounds(520, y, 60, height);
-    endBtn.setBounds(600, y, 60, height);
-    mute.setBounds(680, y, 60, height);
-    loop.setBounds(780, y, 60, height);
-    backwardBtn.setBounds(880, y, 60, height);
-    forwardBtn.setBounds(980, y, 60, height);
+    int buttonWidth = 80;
+    loadButton.setBounds(20, y, buttonWidth, height);
+    playBtn.setBounds(110, y, buttonWidth, height);
+    pauseBtn.setBounds(200, y, buttonWidth, height);
+    stopBtn.setBounds(290, y, buttonWidth, height);
+    restartBtn.setBounds(380, y, buttonWidth, height);
+    startBtn.setBounds(470, y, 60, height);
+    endBtn.setBounds(540, y, 60, height);
+    mute.setBounds(610, y, 60, height);
+    loop.setBounds(680, y, 60, height);
+    backwardBtn.setBounds(750, y, 60, height);
+    forwardBtn.setBounds(820, y, 60, height);
 
     // A-B Loop Controls (Second Row)
     int loopY = y + height + 10;
     setAButton.setBounds(20, loopY, 80, 30);
-    setBButton.setBounds(120, loopY, 80, 30);
-    clearLoopButton.setBounds(220, loopY, 100, 30);
-    segmentLoopToggle.setBounds(330, loopY, 100, 30);
+    setBButton.setBounds(110, loopY, 80, 30);
+    clearLoopButton.setBounds(200, loopY, 100, 30);
+    segmentLoopToggle.setBounds(310, loopY, 100, 30);
 
     // Marker Controls (Third Row)
     int markerY = loopY + 40;
@@ -249,12 +296,27 @@ void PlayerGUI::resized()
     positionSlider.setBounds(20, posY, getWidth() - 150, 30);
     positionLabel.setBounds(getWidth() - 120, posY, 100, 30);
 
-    // Sliders
-    volumeSlider.setBounds(20, posY + 40, getWidth() - 40, 30);
-    speedSlider.setBounds(20, posY + 80, getWidth() - 40, 30);
+    // Volume and Speed Sliders with labels
+    int volumeY = posY + 40;
+    
+    // Volume Label and Slider
+    juce::Label* volumeLabel = new juce::Label("volumeLabel", "Volume:");
+    volumeLabel->setColour(juce::Label::textColourId, juce::Colours::white);
+    volumeLabel->setBounds(20, volumeY, 80, 25);
+    addAndMakeVisible(volumeLabel);
+    volumeSlider.setBounds(100, volumeY, getWidth() - 120, 25);
+
+    int speedY = volumeY + 35;
+    
+    // Speed Label and Slider  
+    juce::Label* speedLabel = new juce::Label("speedLabel", "Speed:");
+    speedLabel->setColour(juce::Label::textColourId, juce::Colours::white);
+    speedLabel->setBounds(20, speedY, 80, 25);
+    addAndMakeVisible(speedLabel);
+    speedSlider.setBounds(100, speedY, getWidth() - 120, 25);
 
     // Waveform
-    int waveY = posY + 120;
+    int waveY = speedY + 45;
     wave.setBounds(20, waveY, getWidth() - 40, 120);
 
     // Labels

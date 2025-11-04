@@ -11,7 +11,7 @@ class PlayerGUI : public juce::Component,
     public juce::Timer
 {
 public:
-    PlayerGUI(PlayerAudio& audio);
+    PlayerGUI(PlayerAudio& audio, int id = 1);
 
     void paint(juce::Graphics& g) override;
     void resized() override;
@@ -30,6 +30,7 @@ public:
 
 private:
     PlayerAudio& audioPlayer;
+    int playerId;
     juce::Array<juce::File> playlistFiles;
     juce::OwnedArray<juce::TextButton> playlistButtons;
 
@@ -92,6 +93,7 @@ private:
     juce::Label titleLabel;
     juce::Label artistLabel;
     juce::Label durationLabel;
+    juce::Label playerIdLabel;
 
     // File Chooser
     std::unique_ptr<juce::FileChooser> fileChooser;
@@ -107,7 +109,7 @@ private:
     void updatePositionDisplay();
     void updateMarkersComboBox();
     juce::String formatTime(double seconds);
-    void initializeParticles(); // 🔹 New function for particles
+    void initializeParticles();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PlayerGUI)
 };
